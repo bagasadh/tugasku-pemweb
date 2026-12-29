@@ -1,20 +1,20 @@
 # TugasKu
 
-TugasKu is a minimal browser-based coursework task tracker built with HTML, CSS, JavaScript, and Local Storage.
+TugasKu adalah aplikasi daftar tugas kuliah berbasis browser yang dibuat dengan HTML, CSS, JavaScript murni, dan Local Storage.
 
-- Supports full CRUD operations (create, read, update, and delete tasks) with two fields: `Judul Tugas` and `Mata Kuliah`.
-- Persists data in browser `localStorage` under the `'tugasku'` key without any backend or database setup.
-- Renders user entries with `textContent`, provides keyboard-accessible controls, and adapts cleanly to mobile screens.
+- Mendukung operasi CRUD lengkap (tambah, tampil, ubah, dan hapus tugas) dengan dua kolom input: `Judul Tugas` dan `Mata Kuliah`.
+- Menyimpan data secara otomatis di `localStorage` browser dengan kunci `'tugasku'` tanpa memerlukan server atau basis data tambahan.
+- Menampilkan data menggunakan `textContent` agar aman dari injeksi HTML, mendukung navigasi keyboard, dan responsif di layar ponsel.
 
-## Run
+## Cara Menjalankan
 
-Open directly in a browser:
+Buka berkas langsung di browser:
 
 ```bash
 xdg-open index.html
 ```
 
-Or serve locally:
+Atau jalankan lewat server lokal:
 
 ```bash
 python3 -m http.server 8000

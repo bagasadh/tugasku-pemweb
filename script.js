@@ -1,26 +1,29 @@
-const KEY = 'tugasku';
-const form = document.getElementById('form-tugas');
+const KUNCI = 'tugasku';
+const formulir = document.getElementById('form-tugas');
 const inputJudul = document.getElementById('judul');
 const inputMatkul = document.getElementById('matkul');
-const btnSimpan = document.getElementById('btn-simpan');
+const tombolSimpan = document.getElementById('tombol-simpan');
 const pesan = document.getElementById('pesan');
-const tbody = document.getElementById('daftar-tugas');
+const isiTabel = document.getElementById('daftar-tugas');
 
-let daftar = load();
-let editIndex = -1;
+let daftarTugas = muatData();
+// -1 artinya mode tambah baru, angka >= 0 menandakan indeks baris yang sedang diubah
+let indeksUbah = -1;
 
-function load() {
+// Ambil data tersimpan dari Local Storage saat halaman dibuka
+function muatData() {
   try {
-    return JSON.parse(localStorage.getItem(KEY)) || [];
+    return JSON.parse(localStorage.getItem(KUNCI)) || [];
   } catch {
     tampilPesan('Gagal membaca data dari browser.', true);
     return [];
   }
 }
 
-function simpan() {
+// Ubah array menjadi teks JSON karena Local Storage hanya menyimpan string
+function simpanData() {
   try {
-    localStorage.setItem(KEY, JSON.stringify(daftar));
+    localStorage.setItem(KUNCI, JSON.stringify(daftarTugas));
     return true;
   } catch {
     tampilPesan('Gagal menyimpan data ke Local Storage.', true);
@@ -28,26 +31,27 @@ function simpan() {
   }
 }
 
-function tampilPesan(teks, isError = false) {
+function tampilPesan(teks, galat = false) {
   pesan.textContent = teks;
-  pesan.className = isError ? 'pesan error' : 'pesan';
+  pesan.className = galat ? 'pesan galat' : 'pesan';
 }
 
-function render() {
-  tbody.innerHTML = '';
+// Bangun ulang baris tabel dengan textContent agar input tidak diproses sebagai HTML
+function tampilkanDaftar() {
+  isiTabel.innerHTML = '';
 
-  if (daftar.length === 0) {
+  if (daftarTugas.length === 0) {
     const tr = document.createElement('tr');
     const td = document.createElement('td');
     td.colSpan = 4;
     td.className = 'kosong';
     td.textContent = 'Belum ada tugas. Isi formulir di atas untuk menambahkan tugas pertama.';
     tr.appendChild(td);
-    tbody.appendChild(tr);
+    isiTabel.appendChild(tr);
     return;
   }
 
-  daftar.forEach((item, i) => {
+  daftarTugas.forEach((item, i) => {
     const tr = document.createElement('tr');
 
     const tdNo = document.createElement('td');
@@ -60,55 +64,58 @@ function render() {
     tdMatkul.textContent = item.matkul;
 
     const tdAksi = document.createElement('td');
-    const wrap = document.createElement('div');
-    wrap.className = 'aksi';
+    const bungkus = document.createElement('div');
+    bungkus.className = 'aksi';
 
-    const btnEdit = document.createElement('button');
-    btnEdit.type = 'button';
-    btnEdit.className = 'btn-edit';
-    btnEdit.textContent = 'Edit';
-    btnEdit.addEventListener('click', () => editTugas(i));
+    const tombolUbah = document.createElement('button');
+    tombolUbah.type = 'button';
+    tombolUbah.className = 'tombol-ubah';
+    tombolUbah.textContent = 'Ubah';
+    tombolUbah.addEventListener('click', () => ubahTugas(i));
 
-    const btnHapus = document.createElement('button');
-    btnHapus.type = 'button';
-    btnHapus.className = 'btn-hapus';
-    btnHapus.textContent = 'Hapus';
-    btnHapus.addEventListener('click', () => hapusTugas(i));
+    const tombolHapus = document.createElement('button');
+    tombolHapus.type = 'button';
+    tombolHapus.className = 'tombol-hapus';
+    tombolHapus.textContent = 'Hapus';
+    tombolHapus.addEventListener('click', () => hapusTugas(i));
 
-    wrap.append(btnEdit, btnHapus);
-    tdAksi.appendChild(wrap);
+    bungkus.append(tombolUbah, tombolHapus);
+    tdAksi.appendChild(bungkus);
     tr.append(tdNo, tdJudul, tdMatkul, tdAksi);
-    tbody.appendChild(tr);
+    isiTabel.appendChild(tr);
   });
 }
 
-function editTugas(i) {
-  inputJudul.value = daftar[i].judul;
-  inputMatkul.value = daftar[i].matkul;
-  editIndex = i;
-  btnSimpan.textContent = 'Perbarui';
+// Masukkan data baris terpilih ke formulir untuk diubah
+function ubahTugas(i) {
+  inputJudul.value = daftarTugas[i].judul;
+  inputMatkul.value = daftarTugas[i].matkul;
+  indeksUbah = i;
+  tombolSimpan.textContent = 'Perbarui';
   tampilPesan('Mode ubah aktif. Klik Perbarui untuk menyimpan perubahan.');
   inputJudul.focus();
 }
 
 function hapusTugas(i) {
-  daftar.splice(i, 1);
+  daftarTugas.splice(i, 1);
 
-  if (editIndex === i) {
-    form.reset();
-    editIndex = -1;
-    btnSimpan.textContent = 'Simpan';
-  } else if (editIndex > i) {
-    editIndex -= 1;
+  // Jaga indeksUbah tetap sinkron jika baris yang sedang diubah ikut terhapus
+  if (indeksUbah === i) {
+    formulir.reset();
+    indeksUbah = -1;
+    tombolSimpan.textContent = 'Simpan';
+  } else if (indeksUbah > i) {
+    indeksUbah -= 1;
   }
 
-  if (simpan()) {
+  if (simpanData()) {
     tampilPesan('Tugas berhasil dihapus.');
   }
-  render();
+  tampilkanDaftar();
 }
 
-form.addEventListener('submit', (e) => {
+// Tangani tambah data baru dan perbarui data lama dalam satu formulir
+formulir.addEventListener('submit', (e) => {
   e.preventDefault();
   const judul = inputJudul.value.trim();
   const matkul = inputMatkul.value.trim();
@@ -119,18 +126,18 @@ form.addEventListener('submit', (e) => {
     return;
   }
 
-  if (editIndex === -1) {
-    daftar.push({ judul, matkul });
-    if (simpan()) tampilPesan('Tugas berhasil ditambahkan.');
+  if (indeksUbah === -1) {
+    daftarTugas.push({ judul, matkul });
+    if (simpanData()) tampilPesan('Tugas berhasil ditambahkan.');
   } else {
-    daftar[editIndex] = { judul, matkul };
-    editIndex = -1;
-    btnSimpan.textContent = 'Simpan';
-    if (simpan()) tampilPesan('Tugas berhasil diperbarui.');
+    daftarTugas[indeksUbah] = { judul, matkul };
+    indeksUbah = -1;
+    tombolSimpan.textContent = 'Simpan';
+    if (simpanData()) tampilPesan('Tugas berhasil diperbarui.');
   }
 
-  form.reset();
-  render();
+  formulir.reset();
+  tampilkanDaftar();
 });
 
-render();
+tampilkanDaftar();

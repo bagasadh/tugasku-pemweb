@@ -7,27 +7,30 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="container">
+  <main class="wadah">
     <header>
       <h1>TugasKu</h1>
       <p class="subjudul">Daftar tugas kuliah sederhana tersimpan di browser.</p>
     </header>
 
+    <!-- Formulir tambah dan ubah tugas -->
     <form id="form-tugas" novalidate>
-      <div class="field">
+      <div class="grup-input">
         <label for="judul">Judul Tugas</label>
         <input id="judul" type="text" placeholder="Contoh: Laporan Akhir SBD 1" required>
       </div>
-      <div class="field">
+      <div class="grup-input">
         <label for="matkul">Mata Kuliah</label>
         <input id="matkul" type="text" placeholder="Contoh: Sistem Basis Data 1" required>
       </div>
-      <button type="submit" id="btn-simpan">Simpan</button>
+      <button type="submit" id="tombol-simpan">Simpan</button>
     </form>
 
+    <!-- Area pesan validasi dan status aksi -->
     <p id="pesan" class="pesan" role="status" aria-live="polite"></p>
 
-    <div class="table-wrap">
+    <!-- Tabel daftar tugas tersimpan -->
+    <div class="bungkus-tabel">
       <table>
         <thead>
           <tr>
