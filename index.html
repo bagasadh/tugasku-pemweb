@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TugasKu - Daftar Tugas Kuliah</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>TugasKu</h1>
+      <p class="subjudul">Daftar tugas kuliah sederhana tersimpan di browser.</p>
+    </header>
+
+    <form id="form-tugas" novalidate>
+      <div class="field">
+        <label for="judul">Judul Tugas</label>
+        <input id="judul" type="text" placeholder="Contoh: Laporan Akhir SBD 1" required>
+      </div>
+      <div class="field">
+        <label for="matkul">Mata Kuliah</label>
+        <input id="matkul" type="text" placeholder="Contoh: Sistem Basis Data 1" required>
+      </div>
+      <button type="submit" id="btn-simpan">Simpan</button>
+    </form>
+
+    <p id="pesan" class="pesan" role="status" aria-live="polite"></p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Judul Tugas</th>
+            <th>Mata Kuliah</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="daftar-tugas"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
